@@ -1,0 +1,34 @@
+aws:
+  region: us-east-1
+  s3_bucket: your-profit-intelligence-bucket   # ← replace with your bucket name
+  raw_prefix: raw/transactions
+  warehouse_prefix: warehouse/profit_metrics
+  emr_log_uri: s3://your-profit-intelligence-bucket/emr-logs/
+
+pipeline:
+  app_name: ProfitIntelligencePlatform
+  environment: prod                            # local | prod
+  batch_date: ""                               # leave empty to default to yesterday
+
+hive:
+  database: profit_intelligence
+  raw_table: raw_transactions
+  output_table: profit_metrics
+  partition_cols:
+    - transaction_date
+    - region
+
+validation:
+  min_row_count: 1000
+  max_null_pct_transaction_id: 0.0
+  max_null_pct_selling_price: 0.01
+  min_selling_price: 0.0
+  max_profit_margin_pct: 200.0
+  min_profit_margin_pct: -100.0
+
+spark:
+  executor_memory: 4g
+  executor_cores: 2
+  num_executors: 10
+  driver_memory: 2g
+  shuffle_partitions: 200
